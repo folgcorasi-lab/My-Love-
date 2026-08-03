@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HandVerse - Omema ❤️ قلب الحب السحري</title>
+    
+    <!-- MediaPipe -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            overflow: hidden;
+            background: #000000;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            touch-action: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* ================================================================
+           PAGE D'ACCUEIL - STYLE ROYAL BOURGEOIS
+           ================================================================ */
+        #page-accueil {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(ellipse at center, #1a0a0a, #0d0505, #000000);
+            transition: opacity 1.2s ease, transform 1.2s ease;
+            padding: 20px;
+        }
+        
+        #page-accueil.hidden {
+            opacity: 0;
+            transform: scale(1.1);
+            pointer-events: none;
+        }
+        
+        #page-accueil::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at 20% 50%, rgba(255, 215, 0, 0.03), transparent 50%),
+                radial-gradient(ellipse at 80% 50%, rgba(255, 215, 0, 0.03), transparent 50%),
+                repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(255, 215, 0, 0.01) 40px, rgba(255, 215, 0, 0.01) 41px);
+            pointer-events: none;
+        }
+        
+        .royal-frame {
+            position: relative;
+            padding: 50px 60px;
+            border: 2px solid rgba(255, 215, 0, 0.2);
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 0 80px rgba(255, 215, 0, 0.05), inset 0 0 80px rgba(255, 215, 0, 0.02);
+            max-width: 650px;
+            width: 90%;
+            text-align: center;
+            z-index: 1;
+        }
+        
+        .royal-frame::before {
+            content: '✦ ✦ ✦';
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 215, 0, 0.2);
+            font-size: 1.2rem;
+            letter-spacing: 20px;
+            background: #0d0505;
+            padding: 0 20px;
+        }
+        
+        .royal-frame::after {
+            content: '✦ ✦ ✦';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 215, 0, 0.2);
+            font-size: 1.2rem;
+            letter-spacing: 20px;
+            background: #0d0505;
+            padding: 0 20px;
+        }
+        
+        .royal-title {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 2.8rem;
+            font-weight: 300;
+            color: #ffd700;
+            letter-spacing: 6px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 40px rgba(255, 215, 0, 0.1);
+        }
+        
+        .royal-title .accent {
+            color: #ff6b9d;
+            font-weight: 700;
+        }
+        
+        .royal-subtitle {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 1.2rem;
+            color: rgba(255, 215, 0, 0.3);
+            letter-spacing: 4px;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+        
+        .royal-divider {
+            width: 60%;
+            height: 1px;
+            margin: 15px auto;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.2), transparent);
+        }
+        
+        .royal-message {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.5);
+            line-height: 2;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+        
+        .royal-message .highlight {
+            color: #ffd700;
+            font-style: normal;
+        }
+        
+        .btn-royal {
+            padding: 16px 50px;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 1.3rem;
+            font-weight: 400;
+            color: #0d0505;
+            background: linear-gradient(135deg, #ffd700, #ffb800, #ffd700);
+            background-size: 200% 200%;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.15);
+            animation: btnShimmer 3s ease-in-out infinite;
+            letter-spacing: 3px;
+            touch-action: manipulation;
+        }
+        
+        .btn-royal:hover, .btn-royal:active {
+            transform: scale(1.05);
+            box-shadow: 0 0 60px rgba(255, 215, 0, 0.3);
+        }
+        
+        @keyframes btnShimmer {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .corner {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-color: rgba(255, 215, 0, 0.15);
+            border-style: solid;
+            border-width: 0;
+        }
+        .corner-tl { top: 15px; left: 15px; border-top-width: 2px; border-left-width: 2px; }
+        .corner-tr { top: 15px; right: 15px; border-top-width: 2px; border-right-width: 2px; }
+        .corner-bl { bottom: 15px; left: 15px; border-bottom-width: 2px; border-left-width: 2px; }
+        .corner-br { bottom: 15px; right: 15px; border-bottom-width: 2px; border-right-width: 2px; }
+        
+        /* ================================================================
+           PAGE PRINCIPALE
+           ================================================================ */
+        #page-principale {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+        
+        #page-principale.visible {
+            opacity: 1;
+        }
+        
+        /* ===== خلفية النجوم ===== */
+        #stars-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            will-change: transform;
+        }
+        
+        /* ===== خلفية كلمات الحب ===== */
+        #love-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            overflow: hidden;
+            background: transparent;
+            pointer-events: none;
+        }
+        
+        #heart-orbit {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 92vmin;
+            height: 92vmin;
+            will-change: transform;
+        }
+        
+        .love-word {
+            position: absolute;
+            font-family: 'Georgia', 'Arial', sans-serif;
+            font-weight: 300;
+            white-space: nowrap;
+            user-select: none;
+            pointer-events: none;
+            will-change: transform, opacity;
+            transform: translate(-50%, -50%);
+            backface-visibility: hidden;
+            -webkit-font-smoothing: antialiased;
+            transition: opacity 0.6s cubic-bezier(0.34, 1.2, 0.64, 1), transform 0.6s cubic-bezier(0.34, 1.2, 0.64, 1);
+        }
+        
+        .love-word:not(.arabic-word) {
+            color: rgba(255, 255, 255, 0.5);
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.15);
+            animation: glowPulse 3s ease-in-out infinite;
+        }
+        
+        @keyframes glowPulse {
+            0%, 100% { text-shadow: 0 0 15px rgba(255, 215, 0, 0.15); }
+            50% { text-shadow: 0 0 25px rgba(255, 215, 0, 0.3); }
+        }
+        
+        .love-word.arabic-word {
+            color: #ff0033 !important;
+            font-weight: 700;
+            font-size: 3.2rem !important;
+            text-shadow: 0 0 20px rgba(255, 0, 51, 0.5), 0 0 40px rgba(255, 0, 51, 0.25) !important;
+            animation: pulseArabic 2s ease-in-out infinite !important;
+            z-index: 10;
+            transition: all 1s cubic-bezier(0.34, 1.4, 0.64, 1);
+        }
+        
+        @keyframes pulseArabic {
+            0%, 100% { 
+                transform: scale(1); 
+                text-shadow: 0 0 20px rgba(255, 0, 51, 0.5), 0 0 40px rgba(255, 0, 51, 0.25);
+            }
+            50% { 
+                transform: scale(1.1); 
+                text-shadow: 0 0 40px rgba(255, 0, 51, 0.8), 0 0 80px rgba(255, 0, 51, 0.4);
+            }
+        }
+        
+        .love-word.fading {
+            opacity: 0 !important;
+            transform: translate(-50%, -50%) scale(0.3) !important;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        
+        .love-word.arabic-word.transforming {
+            animation: transformMagic 1.8s cubic-bezier(0.34, 1.4, 0.64, 1) forwards !important;
+        }
+        
+        @keyframes transformMagic {
+            0% {
+                transform: scale(1) rotate(0deg);
+                color: #ff0033;
+                text-shadow: 0 0 20px rgba(255, 0, 51, 0.5);
+                opacity: 1;
+            }
+            25% {
+                transform: scale(1.6) rotate(12deg);
+                color: #ff6600;
+                text-shadow: 0 0 40px rgba(255, 100, 0, 0.7);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(0.9) rotate(-8deg);
+                color: #ffaa00;
+                text-shadow: 0 0 60px rgba(255, 170, 0, 0.8);
+                opacity: 1;
+            }
+            75% {
+                transform: scale(2) rotate(4deg);
+                color: #ffd700;
+                text-shadow: 0 0 80px rgba(255, 215, 0, 0.9);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(2.2) rotate(0deg);
+                color: #ffd700;
+                text-shadow: 0 0 40px rgba(255, 215, 0, 1), 0 0 80px rgba(255, 215, 0, 0.5);
+                opacity: 1;
+                font-size: 4.5rem !important;
+            }
+        }
+        
+        /* ================================================================
+           HEART WITH "Mis l9alib ❤️" + ROSE GIFT
+           ================================================================ */
+        #omema-heart-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 15;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            cursor: pointer;
+        }
+        
+        #omema-heart-container.show {
+            display: flex;
+            pointer-events: auto;
+        }
+        
+        .heart-with-name {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: heartPump 1.2s ease-in-out infinite;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .heart-with-name:hover {
+            transform: scale(1.05);
+        }
+        
+        @keyframes heartPump {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.25); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.12); }
+            60% { transform: scale(1); }
+        }
+        
+        .heart-icon-big {
+            font-size: 8rem;
+            filter: drop-shadow(0 0 60px rgba(255, 0, 51, 0.3));
+            animation: heartGlow 2s ease-in-out infinite;
+            position: relative;
+        }
+        
+        @keyframes heartGlow {
+            0%, 100% { filter: drop-shadow(0 0 40px rgba(255, 0, 51, 0.2)); }
+            50% { filter: drop-shadow(0 0 80px rgba(255, 0, 51, 0.4)); }
+        }
+        
+        .omema-name-on-heart {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-weight: 900;
+            font-size: 2.8rem;
+            background: linear-gradient(135deg, #ffd700, #ff6b9d, #ffd700);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmerOmema 2s ease-in-out infinite;
+            filter: drop-shadow(0 0 30px rgba(255, 215, 0, 0.2));
+            letter-spacing: 4px;
+            text-shadow: none;
+            text-align: center;
+            line-height: 1.2;
+            width: 80%;
+        }
+        
+        .mis-l9alib-text {
+            position: absolute;
+            bottom: -45px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #ffd700;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+            letter-spacing: 3px;
+            white-space: nowrap;
+            animation: textPulse 2s ease-in-out infinite;
+            background: rgba(0,0,0,0.3);
+            padding: 5px 20px;
+            border-radius: 30px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 215, 0, 0.1);
+        }
+        
+        @keyframes textPulse {
+            0%, 100% { opacity: 0.7; transform: translateX(-50%) scale(1); }
+            50% { opacity: 1; transform: translateX(-50%) scale(1.05); }
+        }
+        
+        @keyframes shimmerOmema {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* ===== ROSE GIFT ===== */
+        #rose-gift {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            z-index: 20;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(ellipse at center, rgba(255, 0, 51, 0.1), transparent 60%);
+            padding: 40px 30px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 215, 0, 0.05);
+            transition: all 0.8s cubic-bezier(0.34, 1.4, 0.64, 1);
+            pointer-events: none;
+            width: 90%;
+            max-width: 500px;
+        }
+        
+        #rose-gift.show {
+            display: flex;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        
+        .rose-emoji {
+            font-size: 8rem;
+            animation: roseFloat 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 40px rgba(255, 0, 51, 0.2));
+        }
+        
+        @keyframes roseFloat {
+            0%, 100% { transform: translateY(0px) rotate(-5deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+        
+        .gift-message {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 2.2rem;
+            font-weight: 300;
+            color: #ffd700;
+            text-shadow: 0 0 40px rgba(255, 215, 0, 0.15);
+            letter-spacing: 4px;
+            margin-top: 15px;
+            text-align: center;
+            line-height: 1.6;
+            background: rgba(0,0,0,0.3);
+            padding: 10px 25px;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 215, 0, 0.05);
+        }
+        
+        .gift-sub-message {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 1rem;
+            color: rgba(255, 215, 0, 0.3);
+            margin-top: 10px;
+            font-style: italic;
+            letter-spacing: 2px;
+        }
+        
+        .close-gift-btn {
+            margin-top: 20px;
+            padding: 10px 30px;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 1rem;
+            color: rgba(255, 215, 0, 0.6);
+            background: rgba(255, 215, 0, 0.05);
+            border: 1px solid rgba(255, 215, 0, 0.1);
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            touch-action: manipulation;
+        }
+        
+        .close-gift-btn:hover {
+            color: #ffd700;
+            border-color: rgba(255, 215, 0, 0.3);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.05);
+        }
+        
+        /* ===== زر "3awid ya Zinn" ===== */
+        #btn-restart {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+            padding: 12px 35px;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 1.1rem;
+            font-weight: 400;
+            color: rgba(255, 215, 0, 0.6);
+            background: rgba(255, 215, 0, 0.05);
+            border: 1px solid rgba(255, 215, 0, 0.1);
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            backdrop-filter: blur(10px);
+            letter-spacing: 2px;
+            display: none;
+            touch-action: manipulation;
+        }
+        
+        #btn-restart:hover, #btn-restart:active {
+            color: #ffd700;
+            border-color: rgba(255, 215, 0, 0.3);
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.05);
+            transform: translateX(-50%) scale(1.05);
+        }
+        
+        #btn-restart.show {
+            display: block;
+        }
+        
+        /* ===== إبراز الإشارات ===== */
+        #gesture-hint {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 40;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.1);
+            font-size: 2.2rem;
+            letter-spacing: 14px;
+            pointer-events: none;
+            opacity: 0.3;
+            transition: opacity 0.5s;
+        }
+        #gesture-hint .hint-emoji {
+            display: inline-block;
+            transition: all 0.3s ease;
+            will-change: transform, opacity;
+        }
+        #gesture-hint .hint-emoji.active {
+            opacity: 1 !important;
+            transform: scale(1.3) !important;
+            text-shadow: 0 0 40px rgba(255, 215, 0, 0.3) !important;
+        }
+        
+        /* ===== واجهة الكاميرا ===== */
+        #video-wrapper {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            width: 160px;
+            height: 120px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 215, 0, 0.1);
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+            z-index: 100;
+            opacity: 0.4;
+            transition: opacity 0.3s ease;
+        }
+        #video-wrapper:hover {
+            opacity: 0.8;
+        }
+        #video-wrapper video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+        
+        #overlay-canvas {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            width: 160px;
+            height: 120px;
+            z-index: 101;
+            pointer-events: none;
+            transform: scaleX(-1);
+            border-radius: 10px;
+            opacity: 0.4;
+        }
+        
+        /* ===== عرض الرسائل ===== */
+        #message-display {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 50;
+            text-align: center;
+            pointer-events: none;
+            width: 88%;
+            max-width: 700px;
+            padding: 5px;
+            transition: opacity 0.3s ease;
+        }
+        
+        #gesture-emoji {
+            font-size: 4rem;
+            margin-bottom: 2px;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.08);
+            transition: transform 0.15s ease, opacity 0.3s ease;
+            opacity: 0;
+            will-change: transform, opacity;
+        }
+        
+        #message-text {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.8rem;
+            font-weight: 300;
+            background: transparent;
+            padding: 3px 6px;
+            display: inline-block;
+            line-height: 1.4;
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            text-shadow: 0 0 20px rgba(0,0,0,0.9);
+            transition: all 0.4s ease;
+            min-height: 3rem;
+            opacity: 0;
+        }
+        
+        #message-sub {
+            color: rgba(255, 215, 0, 0.2);
+            font-size: 0.8rem;
+            margin-top: 4px;
+            min-height: 16px;
+            letter-spacing: 1px;
+            text-shadow: 0 0 15px rgba(0,0,0,0.9);
+            opacity: 0;
+        }
+        
+        /* ===== شريط الحالة ===== */
+        #status-bar {
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            z-index: 50;
+            color: rgba(255, 255, 255, 0.15);
+            font-size: 0.55rem;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 5px 10px;
+            border-radius: 8px;
+            border-left: 2px solid rgba(255, 215, 0, 0.1);
+            backdrop-filter: blur(6px);
+            pointer-events: none;
+            line-height: 1.5;
+        }
+        #status-bar .highlight {
+            color: rgba(255, 215, 0, 0.4);
+        }
+        
+        /* ===== شريط سفلي ===== */
+        #footer {
+            position: fixed;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+            color: rgba(255, 215, 0, 0.06);
+            font-size: 0.45rem;
+            background: rgba(0, 0, 0, 0.15);
+            padding: 3px 12px;
+            border-radius: 14px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 215, 0, 0.01);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            pointer-events: none;
+        }
+        #footer .dot {
+            display: inline-block;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #ffd700;
+            animation: pulseDot 1.5s infinite;
+        }
+        @keyframes pulseDot {
+            0%, 100% { opacity: 0.15; transform: scale(0.8); }
+            50% { opacity: 0.6; transform: scale(1.2); }
+        }
+        
+        @media (max-width: 600px) {
+            #video-wrapper, #overlay-canvas {
+                width: 90px;
+                height: 68px;
+                bottom: 8px;
+                right: 8px;
+            }
+            #heart-orbit { width: 96vmin; height: 96vmin; }
+            .love-word:not(.arabic-word) { font-size: 0.45rem !important; }
+            .love-word.arabic-word { font-size: 1.8rem !important; }
+            .heart-icon-big { font-size: 5rem; }
+            .omema-name-on-heart { font-size: 1.8rem; width: 90%; }
+            .mis-l9alib-text { font-size: 1.2rem; bottom: -38px; padding: 3px 12px; }
+            #gesture-emoji { font-size: 3rem; }
+            #message-text { font-size: 1rem; padding: 2px 4px; min-height: 2.5rem; }
+            #status-bar { font-size: 0.45rem; padding: 4px 8px; top: 8px; left: 8px; }
+            #footer { font-size: 0.4rem; gap: 6px; padding: 2px 8px; bottom: 8px; }
+            #gesture-hint { font-size: 1.6rem; letter-spacing: 8px; bottom: 75px; }
+            #btn-restart { bottom: 20px; padding: 8px 20px; font-size: 0.9rem; }
+            .royal-title { font-size: 2rem; }
+            .royal-frame { padding: 30px 25px; }
+            .btn-royal { padding: 12px 30px; font-size: 1rem; }
+            .rose-emoji { font-size: 5rem; }
+            .gift-message { font-size: 1.5rem; padding: 8px 16px; }
+            #rose-gift { padding: 25px 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================================================================
+    PAGE D'ACCUEIL - ROYALE BOURGEOISE
+    ================================================================ -->
+    <div id="page-accueil">
+        <div class="royal-frame">
+            <div class="corner corner-tl"></div>
+            <div class="corner corner-tr"></div>
+            <div class="corner corner-bl"></div>
+            <div class="corner corner-br"></div>
+            
+            <div class="royal-title">
+                <span class="accent">♥</span> L'Amour <span class="accent">♥</span>
+            </div>
+            <div class="royal-subtitle">— Époque Romantique —</div>
+            
+            <div class="royal-divider"></div>
+            
+            <div class="royal-message">
+                "Dans l'éclat de l'aurore,<br>
+                là où les cœurs s'embrasent,<br>
+                <span class="highlight">une histoire d'amour éternelle</span><br>
+                s'écrit sous les étoiles..."
+            </div>
+            
+            <div class="royal-divider"></div>
+            
+            <button class="btn-royal" id="btn-enter">For Oma</button>
+        </div>
+    </div>
+
+    <!-- ================================================================
+    PAGE PRINCIPALE
+    ================================================================ -->
+    <div id="page-principale">
+        <canvas id="stars-canvas"></canvas>
+        
+        <div id="love-background">
+            <div id="heart-orbit"></div>
+        </div>
+
+        <!-- Heart with "Mis l9alib ❤️" -->
+        <div id="omema-heart-container">
+            <div class="heart-with-name" id="heart-clickable">
+                <span class="heart-icon-big">❤️</span>
+                <span class="omema-name-on-heart">أمامة</span>
+                <span class="mis-l9alib-text">Mis l9alib ❤️</span>
+            </div>
+        </div>
+
+        <!-- Rose Gift -->
+        <div id="rose-gift">
+            <span class="rose-emoji">🌹</span>
+            <div class="gift-message">لأجل إبتسامتك</div>
+            <div class="gift-sub-message">✨ من القلب إلى القلب ✨</div>
+            <button class="close-gift-btn" id="close-gift">✕ إغلاق</button>
+        </div>
+
+        <div id="gesture-hint">
+            <span class="hint-emoji" data-gesture="wave">👋</span>
+            <span class="hint-emoji" data-gesture="half_heart">🫶</span>
+        </div>
+
+        <div id="container">
+            <div id="video-wrapper">
+                <video id="video" playsinline></video>
+            </div>
+            <canvas id="overlay-canvas"></canvas>
+            
+            <div id="message-display">
+                <div id="gesture-emoji"></div>
+                <div id="message-text"></div>
+                <div id="message-sub"></div>
+            </div>
+            
+            <div id="status-bar">
+                <div>💫 <span class="highlight" id="status-text">جاري التحميل...</span></div>
+                <div>✋ <span id="hand-count">0</span></div>
+            </div>
+            
+            <div id="footer">
+                <span class="dot"></span>
+                <span>✦ قلب الحب السحري ✦</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- زر "3awid ya Zinn" -->
+    <button id="btn-restart">3awid ya Zinn 😇</button>
+
+    <script>
+        // ================================================================
+        // 0. GESTION DE LA PAGE D'ACCUEIL
+        // ================================================================
+        const pageAccueil = document.getElementById('page-accueil');
+        const pagePrincipale = document.getElementById('page-principale');
+        const btnEnter = document.getElementById('btn-enter');
+        const btnRestart = document.getElementById('btn-restart');
+        const omemaHeart = document.getElementById('omema-heart-container');
+        const heartClickable = document.getElementById('heart-clickable');
+        const roseGift = document.getElementById('rose-gift');
+        const closeGift = document.getElementById('close-gift');
+        
+        let appStarted = false;
+        let showRestartBtn = false;
+        
+        btnEnter.addEventListener('click', () => {
+            pageAccueil.classList.add('hidden');
+            pagePrincipale.classList.add('visible');
+            setTimeout(() => {
+                pageAccueil.style.display = 'none';
+            }, 1200);
+            if (!appStarted) {
+                appStarted = true;
+                startCamera();
+            }
+        });
+        
+        // ================================================================
+        // 1. خلفية النجوم
+        // ================================================================
+        const starsCanvas = document.getElementById('stars-canvas');
+        const starsCtx = starsCanvas.getContext('2d');
+        let starsW, starsH;
+        let starArray = [];
+        const NUM_STARS = 100;
+
+        function resizeStars() {
+            starsW = window.innerWidth;
+            starsH = window.innerHeight;
+            starsCanvas.width = starsW;
+            starsCanvas.height = starsH;
+        }
+        resizeStars();
+        window.addEventListener('resize', resizeStars);
+
+        for (let i = 0; i < NUM_STARS; i++) {
+            starArray.push({
+                x: Math.random() * starsW,
+                y: Math.random() * starsH,
+                radius: 0.5 + Math.random() * 0.7,
+                speed: 0.002 + Math.random() * 0.003,
+                phase: Math.random() * Math.PI * 2,
+                opacity: 0.3 + Math.random() * 0.4
+            });
+        }
+
+        function drawStars(time) {
+            starsCtx.clearRect(0, 0, starsW, starsH);
+            for (let i = 0; i < starArray.length; i++) {
+                const star = starArray[i];
+                const twinkle = 0.5 + 0.5 * Math.sin(time * star.speed + star.phase);
+                const opacity = star.opacity * (0.4 + 0.6 * twinkle);
+                starsCtx.beginPath();
+                starsCtx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                starsCtx.fillStyle = `rgba(255, 255, 255, ${opacity * 0.4})`;
+                starsCtx.fill();
+            }
+        }
+
+        // ================================================================
+        // 2. إنشاء خلفية كلمات الحب
+        // ================================================================
+        const words = ['愛', 'Amour', 'Liebe', 'Amore', 'Amor', 'Любовь', 'الحب', 'प्यार', 'Cinta', 'Αγάπη', '사랑', 'Liefde', 'Dashuri', 'Каханне', 'Любов', 'Ljubav', 'Láska', 'Armastus', 'Mahal', 'אהבה', 'Szerelem', 'Grá', '爱', 'Mīlestība', 'Meilė', 'Љубовта', 'Cinta', 'عشق', 'Dragoste', 'Láska', 'Renmen', 'ፍቅር', 'munaña', 'Sevgi', 'Љубав', 'karout', 'amà', 'amôr', 'kærleiki', 'mborayhu', 'Upendo', 'sòòyayyàà', 'ljubav', 'Սեր', 'сүю', 'خؤشويستين', 'сүйүү', 'tia', 'aroha', 'KHAIR', 'प्रेम', 'kjærlighet', 'munay', 'jecel', 'Kärlek', 'soymek', 'Mahal', 'ярату', 'محبت', 'sopp', 'uthando', 'ความรัก', 'Aşk', 'Tình yêu', 'ליבע', 'Love'];
+
+        const orbit = document.getElementById('heart-orbit');
+        const totalWords = words.length;
+        let wordElements = [];
+        let arabicWordElement = null;
+        let magicTriggered = false;
+        let messageSequenceActive = false;
+        
+        function getHeartPoint(t, scale) {
+            const x = 16 * Math.pow(Math.sin(t), 3);
+            const y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+            return { x: x * scale, y: y * scale };
+        }
+
+        const fragment = document.createDocumentFragment();
+
+        words.forEach((word, index) => {
+            const span = document.createElement('span');
+            span.className = 'love-word';
+            span.textContent = word;
+            span.dataset.index = index;
+            
+            if (word === 'الحب') {
+                span.classList.add('arabic-word');
+                arabicWordElement = span;
+            }
+            
+            const angle = (index / totalWords) * Math.PI * 2;
+            const baseScale = 1.5;
+            const pos = getHeartPoint(angle, baseScale);
+            
+            const cx = 50 + pos.x * 1.7;
+            const cy = 50 - pos.y * 1.7;
+            
+            span.style.left = cx + '%';
+            span.style.top = cy + '%';
+            
+            const size = word === 'الحب' ? 3.2 : (0.45 + Math.random() * 1.3);
+            span.style.fontSize = size + 'rem';
+            span.style.opacity = word === 'الحب' ? 1 : (0.2 + Math.random() * 0.25);
+            
+            fragment.appendChild(span);
+            wordElements.push({
+                el: span,
+                angle: angle,
+                speed: 0.1 + Math.random() * 0.3,
+                phase: Math.random() * Math.PI * 2,
+                size: size,
+                isArabic: word === 'الحب'
+            });
+        });
+
+        orbit.appendChild(fragment);
+
+        // ================================================================
+        // 3. حركة القلب
+        // ================================================================
+        let animTime = 0;
+        let starTime = 0;
+        let animationFrameId = null;
+
+        function animateHeart() {
+            animTime += 0.003;
+            
+            for (let i = 0; i < wordElements.length; i++) {
+                const data = wordElements[i];
+                if (data.el.classList.contains('fading')) continue;
+                
+                const currentAngle = data.angle + animTime * data.speed;
+                const scale = 1.5 + Math.sin(animTime * 0.3 + data.phase) * 0.08;
+                
+                const pos = getHeartPoint(currentAngle, scale);
+                
+                const cx = 50 + pos.x * 1.7;
+                const cy = 50 - pos.y * 1.7;
+                
+                data.el.style.left = cx + '%';
+                data.el.style.top = cy + '%';
+                
+                if (!data.isArabic) {
+                    const pulse = 1 + Math.sin(animTime * 0.3 + data.phase) * 0.03;
+                    data.el.style.fontSize = (data.size * pulse) + 'rem';
+                }
+            }
+            
+            animationFrameId = requestAnimationFrame(animateHeart);
+        }
+        animateHeart();
+
+        // ================================================================
+        // 4. النجوم
+        // ================================================================
+        function animateStars() {
+            starTime += 0.005;
+            drawStars(starTime);
+            requestAnimationFrame(animateStars);
+        }
+        animateStars();
+
+        // ================================================================
+        // 5. عناصر العرض
+        // ================================================================
+        const gestureEmoji = document.getElementById('gesture-emoji');
+        const messageText = document.getElementById('message-text');
+        const messageSub = document.getElementById('message-sub');
+
+        function showMessage(text, emoji = '', sub = '', duration = 0) {
+            if (emoji) {
+                gestureEmoji.textContent = emoji;
+                gestureEmoji.style.opacity = '0.8';
+            }
+            if (text) {
+                messageText.textContent = text;
+                messageText.style.opacity = '1';
+            }
+            if (sub) {
+                messageSub.textContent = sub;
+                messageSub.style.opacity = '1';
+            }
+            if (duration > 0) {
+                setTimeout(() => {
+                    hideAllMessages();
+                }, duration);
+            }
+        }
+
+        function hideAllMessages() {
+            gestureEmoji.style.opacity = '0';
+            messageText.style.opacity = '0';
+            messageSub.style.opacity = '0';
+        }
+
+        function resetMessages() {
+            gestureEmoji.textContent = '';
+            messageText.textContent = '';
+            messageSub.textContent = '';
+            gestureEmoji.style.opacity = '0';
+            messageText.style.opacity = '0';
+            messageSub.style.opacity = '0';
+        }
+
+        // ================================================================
+        // 6. تسلسل الرسائل والتأثير السحري
+        // ================================================================
+        function triggerMessageSequence() {
+            if (magicTriggered || messageSequenceActive) return;
+            messageSequenceActive = true;
+
+            showMessage(
+                '"fama chkon ykhamim FIK khtaftlo 3a9lo w9albo 💗"',
+                '🫶',
+                ''
+            );
+            
+            setTimeout(() => {
+                showMessage(
+                    '"ya Zinn stana chway 🤌"',
+                    '🫶',
+                    ''
+                );
+                
+                setTimeout(() => {
+                    hideAllMessages();
+                    
+                    setTimeout(() => {
+                        triggerMagicTransformation();
+                        
+                        setTimeout(() => {
+                            resetMessages();
+                            messageSequenceActive = false;
+                        }, 4000);
+                    }, 300);
+                }, 3000);
+            }, 5000);
+        }
+
+        // ================================================================
+        // 7. التأثير السحري التدريجي
+        // ================================================================
+        function triggerMagicTransformation() {
+            if (magicTriggered) return;
+            magicTriggered = true;
+
+            const nonArabicWords = wordElements.filter(data => !data.isArabic);
+            
+            nonArabicWords.forEach((data, index) => {
+                setTimeout(() => {
+                    data.el.classList.add('fading');
+                }, index * 40);
+            });
+
+            const totalDelay = nonArabicWords.length * 40 + 150;
+            
+            setTimeout(() => {
+                if (arabicWordElement) {
+                    arabicWordElement.style.animation = 'none';
+                    arabicWordElement.style.animation = 'transformMagic 1.8s cubic-bezier(0.34, 1.4, 0.64, 1) forwards';
+                    
+                    setTimeout(() => {
+                        arabicWordElement.textContent = 'أمامة';
+                        arabicWordElement.style.fontSize = '4.5rem';
+                        arabicWordElement.style.animation = 'shimmerOmema 2s ease-in-out infinite';
+                        arabicWordElement.style.background = 'linear-gradient(135deg, #ffd700, #ff6b9d, #ffd700)';
+                        arabicWordElement.style.backgroundSize = '200% 200%';
+                        arabicWordElement.style.webkitBackgroundClip = 'text';
+                        arabicWordElement.style.webkitTextFillColor = 'transparent';
+                        arabicWordElement.style.color = 'transparent';
+                        arabicWordElement.style.textShadow = 'none';
+                        arabicWordElement.style.filter = 'drop-shadow(0 0 40px rgba(255,215,0,0.2))';
+                        
+                        // إظهار قلب "أمامة" مع "Mis l9alib ❤️"
+                        setTimeout(() => {
+                            omemaHeart.classList.add('show');
+                            // إظهار زر الإعادة بعد انتهاء العرض
+                            setTimeout(() => {
+                                btnRestart.classList.add('show');
+                            }, 1500);
+                        }, 300);
+                    }, 1800);
+                }
+            }, totalDelay);
+        }
+
+        // ================================================================
+        // 8. قلب "أمامة" - عند الضغط يفتح الوردة
+        // ================================================================
+        heartClickable.addEventListener('click', () => {
+            if (omemaHeart.classList.contains('show')) {
+                roseGift.classList.add('show');
+                // إخفاء القلب قليلاً
+                omemaHeart.style.opacity = '0.3';
+            }
+        });
+        
+        closeGift.addEventListener('click', () => {
+            roseGift.classList.remove('show');
+            omemaHeart.style.opacity = '1';
+        });
+        
+        // إغلاق الوردة عند الضغط خارجها
+        document.addEventListener('click', (e) => {
+            if (roseGift.classList.contains('show')) {
+                if (!roseGift.contains(e.target) && e.target !== heartClickable && !heartClickable.contains(e.target)) {
+                    roseGift.classList.remove('show');
+                    omemaHeart.style.opacity = '1';
+                }
+            }
+        });
+
+        // ================================================================
+        // 9. إعادة التشغيل
+        // ================================================================
+        btnRestart.addEventListener('click', () => {
+            // إخفاء كل شيء
+            omemaHeart.classList.remove('show');
+            omemaHeart.style.opacity = '1';
+            roseGift.classList.remove('show');
+            btnRestart.classList.remove('show');
+            
+            // إعادة الكلمات
+            wordElements.forEach(data => {
+                data.el.classList.remove('fading');
+                data.el.style.opacity = '';
+                data.el.style.transform = '';
+            });
+            
+            // إعادة كلمة "الحب"
+            if (arabicWordElement) {
+                arabicWordElement.textContent = 'الحب';
+                arabicWordElement.className = 'love-word arabic-word';
+                arabicWordElement.style.animation = 'pulseArabic 2s ease-in-out infinite';
+                arabicWordElement.style.background = 'none';
+                arabicWordElement.style.webkitBackgroundClip = '';
+                arabicWordElement.style.webkitTextFillColor = '';
+                arabicWordElement.style.color = '#ff0033';
+                arabicWordElement.style.textShadow = '0 0 20px rgba(255, 0, 51, 0.5), 0 0 40px rgba(255, 0, 51, 0.25)';
+                arabicWordElement.style.filter = 'none';
+                arabicWordElement.style.fontSize = '3.2rem';
+            }
+            
+            // إعادة تعيين المتغيرات
+            magicTriggered = false;
+            messageSequenceActive = false;
+            
+            // إعادة تعيين الرسائل
+            resetMessages();
+            
+            console.log('✨ تم إعادة التشغيل ✨');
+        });
+
+        // ================================================================
+        // 10. المتغيرات والمراجع
+        // ================================================================
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('overlay-canvas');
+        const ctx = canvas.getContext('2d');
+        const statusText = document.getElementById('status-text');
+        const handCountEl = document.getElementById('hand-count');
+        const hintEmojis = document.querySelectorAll('.hint-emoji');
+
+        let handLandmarks = [];
+        let handCount = 0;
+        let stableGesture = 'none';
+        let gestureHistory = [];
+        let isRunning = false;
+        let lastResultTime = 0;
+
+        // ================================================================
+        // 11. ضبط حجم الكانفاس
+        // ================================================================
+        function resizeCanvas() {
+            const rect = document.getElementById('video-wrapper').getBoundingClientRect();
+            canvas.width = rect.width * 2;
+            canvas.height = rect.height * 2;
+            canvas.style.width = rect.width + 'px';
+            canvas.style.height = rect.height + 'px';
+        }
+        resizeCanvas();
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            resizeStars();
+        });
+
+        // ================================================================
+        // 12. خوارزمية التعرف على الإيماءات
+        // ================================================================
+        const GESTURE_MAP = {
+            'wave': { 
+                emoji: '👋', 
+                message: 'ahla b Zinn mar7bee', 
+                sub: '',
+                showWave: true 
+            },
+            'half_heart': { 
+                emoji: '🫶', 
+                message: '💗', 
+                sub: '',
+                showHeart: true 
+            },
+            'none': { 
+                emoji: '', 
+                message: '', 
+                sub: '' 
+            }
+        };
+
+        function distance(p1, p2) {
+            return Math.sqrt(
+                Math.pow(p1.x - p2.x, 2) +
+                Math.pow(p1.y - p2.y, 2) +
+                Math.pow(p1.z - p2.z, 2)
+            );
+        }
+
+        function recognizeGesture(landmarks) {
+            if (!landmarks || landmarks.length === 0) return 'none';
+
+            const lm = landmarks[0];
+            const thumbTip = lm[4], thumbIP = lm[3];
+            const indexTip = lm[8], indexPIP = lm[6];
+            const middleTip = lm[12], middlePIP = lm[10];
+            const ringTip = lm[16], ringPIP = lm[14];
+            const pinkyTip = lm[20], pinkyPIP = lm[18];
+
+            const fingersUp = [
+                thumbTip.x < thumbIP.x,
+                indexTip.y < indexPIP.y,
+                middleTip.y < middlePIP.y,
+                ringTip.y < ringPIP.y,
+                pinkyTip.y < pinkyPIP.y
+            ];
+            const upCount = fingersUp.filter(Boolean).length;
+
+            const isHalfHeart = (
+                thumbTip.x < thumbIP.x &&
+                indexTip.y < indexPIP.y &&
+                !(middleTip.y < middlePIP.y) &&
+                !(ringTip.y < ringPIP.y) &&
+                !(pinkyTip.y < pinkyPIP.y) &&
+                distance(thumbTip, indexTip) > 0.08 &&
+                distance(thumbTip, indexTip) < 0.25
+            );
+            if (isHalfHeart) return 'half_heart';
+
+            if (upCount >= 4) return 'wave';
+
+            return 'none';
+        }
+
+        function smoothGesture(newGesture) {
+            gestureHistory.push(newGesture);
+            if (gestureHistory.length > 5) gestureHistory.shift();
+            
+            const counts = {};
+            for (const g of gestureHistory) {
+                counts[g] = (counts[g] || 0) + 1;
+            }
+            let maxCount = 0, mostCommon = 'none';
+            for (const [g, count] of Object.entries(counts)) {
+                if (count > maxCount) {
+                    maxCount = count;
+                    mostCommon = g;
+                }
+            }
+            return maxCount >= 3 ? mostCommon : 'none';
+        }
+
+        function updateGestureUI(gestureKey) {
+            const data = GESTURE_MAP[gestureKey] || GESTURE_MAP['none'];
+            
+            if (gestureKey === 'wave' && !messageSequenceActive && !magicTriggered) {
+                showMessage(data.message, data.emoji, '', 2000);
+            }
+            
+            if (gestureKey === 'half_heart' && !magicTriggered && !messageSequenceActive) {
+                hideAllMessages();
+                setTimeout(() => {
+                    triggerMessageSequence();
+                }, 200);
+            }
+
+            hintEmojis.forEach(el => {
+                el.classList.remove('active');
+                if (el.dataset.gesture === gestureKey) {
+                    el.classList.add('active');
+                    setTimeout(() => {
+                        el.classList.remove('active');
+                    }, 800);
+                }
+            });
+        }
+
+        // ================================================================
+        // 13. MEDIAPIPE HANDS
+        // ================================================================
+        const hands = new Hands({
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+        });
+
+        hands.setOptions({
+            maxNumHands: 1,
+            modelComplexity: 0,
+            minDetectionConfidence: 0.6,
+            minTrackingConfidence: 0.5
+        });
+
+        hands.onResults((results) => {
+            if (!isRunning) return;
+            
+            const now = performance.now();
+            if (now - lastResultTime < 50) return;
+            lastResultTime = now;
+
+            handCount = results.multiHandLandmarks ? results.multiHandLandmarks.length : 0;
+            handCountEl.textContent = handCount;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            handLandmarks = [];
+
+            if (results.multiHandLandmarks) {
+                statusText.textContent = '✦';
+
+                for (const landmarks of results.multiHandLandmarks) {
+                    handLandmarks.push(landmarks);
+                    drawConnectors(ctx, landmarks, HAND_CONNECTIONS, {
+                        color: 'rgba(255,215,0,0.15)',
+                        lineWidth: 1
+                    });
+                    drawLandmarks(ctx, landmarks, {
+                        color: 'rgba(255,136,187,0.25)',
+                        lineWidth: 1,
+                        radius: 2
+                    });
+                }
+
+                const rawGesture = recognizeGesture(handLandmarks);
+                const smoothed = smoothGesture(rawGesture);
+                if (smoothed !== 'none' && smoothed !== stableGesture) {
+                    stableGesture = smoothed;
+                    updateGestureUI(stableGesture);
+                }
+            } else {
+                statusText.textContent = '🔍';
+                if (!messageSequenceActive && !magicTriggered) {
+                    hideAllMessages();
+                }
+            }
+        });
+
+        // ================================================================
+        // 14. تشغيل الكاميرا
+        // ================================================================
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: 'user',
+                        width: { ideal: 280 },
+                        height: { ideal: 200 }
+                    }
+                });
+                video.srcObject = stream;
+                await video.play();
+                statusText.textContent = '✦';
+
+                const cameraUtil = new Camera(video, {
+                    onFrame: async () => {
+                        try {
+                            await hands.send({ image: video });
+                        } catch (e) {}
+                    },
+                    width: 280,
+                    height: 200
+                });
+                await cameraUtil.start();
+
+                isRunning = true;
+                statusText.textContent = '✦';
+
+            } catch (error) {
+                console.error(error);
+                statusText.textContent = '❌';
+            }
+        }
+
+        // ================================================================
+        // 15. مستمعات الأحداث
+        // ================================================================
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            resizeStars();
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+            }
+        });
+
+        console.log('✦ قلب الحب السحري - نسخة ملكية ✦');
+        console.log('👋 "ahla b Zinn mar7bee"');
+        console.log('🫶 "fama chkon ykhamim FIK khtaftlo 3a9lo w9albo 💗" → "ya Zinn stana chway 🤌"');
+        console.log('❤️ قلب "أمامة" مع "Mis l9alib ❤️"');
+        console.log('🌹 عند الضغط على القلب تظهر وردة مع "لأجل إبتسامتك"');
+        console.log('🔄 زر "3awid ya Zinn" يظهر بعد انتهاء العرض');
+    </script>
+</body>
+</html>
